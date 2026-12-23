@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "../../../identity/hooks/useAuth";
 
-import EditOrganizationMemberModal from "../../components/EditOrganizationMemberModal";
+import EditOrganizationMemberModal from "./EditOrganizationAccountModal";
 
 import {
   changeOrganizationAccountStatus,

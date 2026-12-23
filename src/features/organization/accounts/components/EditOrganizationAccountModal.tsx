@@ -3,17 +3,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { FiX } from "react-icons/fi";
 
-import { useAuth } from "../../identity/hooks/useAuth";
-
-import {
-  updateOrganizationAccount,
-  updateOwnerOrganizationAccount,
-} from "../services/organization-accounts.service";
-
+import { useAuth } from "../../../identity/hooks/useAuth";
 import type {
   OrganizationAccount,
   UpdateOrganizationAccountInput,
-} from "../types/organization-account.types";
+} from "../../types/organization-account.types";
+import {
+  updateOrganizationAccount,
+  updateOwnerOrganizationAccount,
+} from "../../services/organization-accounts.service";
 
 interface EditOrganizationMemberModalProps {
   account: OrganizationAccount;
