@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 import { useAuth } from "./features/auth/useAuth";
-import { AdminLoginPage } from "./features/auth/pages/AdminLoginPage";
+import { OrganizationLoginPage } from "./features/identity/pages/OrganizationLoginPage";
 import { EmployeeLoginPage } from "./features/auth/pages/EmployeeLoginPage";
 
 import { PlatformRoute } from "./features/platform-auth/PlatformRoute";
@@ -132,7 +132,7 @@ function App() {
           path="/admin/login"
           element={
             <GuestRoute>
-              <AdminLoginPage />
+              <OrganizationLoginPage />
             </GuestRoute>
           }
         />
