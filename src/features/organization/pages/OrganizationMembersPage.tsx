@@ -1,12 +1,17 @@
 import { useState } from "react";
 
+import { useAuth } from "../../identity/hooks/useAuth";
+
 import { useOrganizationAccounts } from "../hooks/useOrganizationAccounts";
 
 import OrganizationMemberFilters from "../components/OrganizationMemberFilters";
 import OrganizationMemberTable from "../components/OrganizationMemberTable";
 import CreateOrganizationAccountModal from "../components/CreateOrganizationAccountModal";
 
-import type { OrganizationAccountFilters } from "../types/organization-account.types";
+import type {
+  OrganizationAccountFilters,
+  OrganizationAccountRole,
+} from "../types/organization-account.types";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -15,6 +20,21 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function OrganizationMembersPage() {
+  const { user } = useAuth();
+
+  const organizationRole =
+    user?.accountType === "organization" ? user.role : null;
+
+  const canManageAccounts =
+    organizationRole === "owner" || organizationRole === "admin";
+
+  const availableRoles: OrganizationAccountRole[] =
+    organizationRole === "owner"
+      ? ["owner", "admin", "hr"]
+      : organizationRole === "admin"
+        ? ["hr"]
+        : [];
+
   const [filters, setFilters] = useState<OrganizationAccountFilters>({
     page: 1,
     limit: 20,
@@ -36,6 +56,20 @@ export default function OrganizationMembersPage() {
       ...nextFilters,
       page: 1,
     }));
+  }
+
+  if (!canManageAccounts) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-xl border border-amber-200 bg-amber-50 p-6">
+        <h1 className="text-lg font-bold text-amber-900">
+          Permission required
+        </h1>
+
+        <p className="mt-2 text-sm text-amber-800">
+          Only Organization Owners and Admins can manage organization accounts.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -111,13 +145,14 @@ export default function OrganizationMembersPage() {
             </h2>
 
             <p className="mt-1 text-xs text-slate-500">
-              Search and filter organization accounts.
+              Search and filter accounts available to your role.
             </p>
           </div>
 
           <div className="mt-4">
             <OrganizationMemberFilters
               filters={filters}
+              availableRoles={availableRoles}
               onChange={handleFilterChange}
             />
           </div>
