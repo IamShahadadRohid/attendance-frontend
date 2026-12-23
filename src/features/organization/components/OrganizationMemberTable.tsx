@@ -6,6 +6,7 @@ import { useAuth } from "../../identity/hooks/useAuth";
 import EditOrganizationMemberModal from "./EditOrganizationMemberModal";
 
 import {
+  changeOrganizationAccountStatus,
   resendOrganizationAccountActivation,
   type ResendOrganizationAccountActivationResponse,
 } from "../services/organization-accounts.service";
@@ -80,6 +81,21 @@ export default function OrganizationMemberTable({
     return false;
   }
 
+  function canManageStatus(account: OrganizationAccount) {
+    if (account.role === "owner") return false;
+    if (account.status === "deactivated") return false;
+
+    if (actorRole === "owner") {
+      return account.role === "admin" || account.role === "hr";
+    }
+
+    if (actorRole === "admin") {
+      return account.role === "hr";
+    }
+
+    return false;
+  }
+
   const resendMutation = useMutation({
     mutationFn: resendOrganizationAccountActivation,
 
@@ -89,6 +105,22 @@ export default function OrganizationMemberTable({
       });
 
       setCopyMessage("");
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      accountId,
+      status,
+    }: {
+      accountId: string;
+      status: "active" | "suspended" | "deactivated";
+    }) => changeOrganizationAccountStatus(accountId, { status }),
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["organization-accounts"],
+      });
     },
   });
 
@@ -104,6 +136,122 @@ export default function OrganizationMemberTable({
       setCopyMessage("Could not copy the link. Please copy it manually.");
     }
   };
+
+  function handleStatusChange(
+    account: OrganizationAccount,
+    status: "active" | "suspended" | "deactivated",
+  ) {
+    const accountName =
+      account.profile?.fullName || "this organization account";
+
+    const actionLabel =
+      status === "active"
+        ? "reactivate"
+        : status === "suspended"
+          ? "suspend"
+          : "permanently deactivate";
+
+    const warning =
+      status === "deactivated"
+        ? "\n\nThis action is permanent. The account cannot be reactivated."
+        : "";
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${actionLabel} ${accountName}?${warning}`,
+    );
+
+    if (!confirmed) return;
+
+    statusMutation.mutate({
+      accountId: account._id,
+      status,
+    });
+  }
+
+  function renderStatusActions(account: OrganizationAccount) {
+    if (!canManageStatus(account)) return null;
+
+    const isUpdating =
+      statusMutation.isPending &&
+      statusMutation.variables?.accountId === account._id;
+
+    const buttonClass =
+      "whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+
+    return (
+      <div className="flex flex-col items-start gap-2">
+        {account.status === "pending_activation" && (
+          <>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "suspended")}
+              className={`${buttonClass} border-orange-200 text-orange-700 hover:bg-orange-50`}
+            >
+              Suspend
+            </button>
+
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "deactivated")}
+              className={`${buttonClass} border-red-200 text-red-700 hover:bg-red-50`}
+            >
+              Deactivate
+            </button>
+          </>
+        )}
+
+        {account.status === "active" && (
+          <>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "suspended")}
+              className={`${buttonClass} border-orange-200 text-orange-700 hover:bg-orange-50`}
+            >
+              Suspend
+            </button>
+
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "deactivated")}
+              className={`${buttonClass} border-red-200 text-red-700 hover:bg-red-50`}
+            >
+              Deactivate
+            </button>
+          </>
+        )}
+
+        {account.status === "suspended" && (
+          <>
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "active")}
+              className={`${buttonClass} border-emerald-200 text-emerald-700 hover:bg-emerald-50`}
+            >
+              Reactivate
+            </button>
+
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange(account, "deactivated")}
+              className={`${buttonClass} border-red-200 text-red-700 hover:bg-red-50`}
+            >
+              Deactivate
+            </button>
+          </>
+        )}
+
+        {isUpdating && (
+          <span className="text-xs text-gray-500">Updating...</span>
+        )}
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -248,6 +396,8 @@ export default function OrganizationMemberTable({
                           </button>
                         )}
 
+                        {renderStatusActions(account)}
+
                         {account.status === "pending_activation" && (
                           <button
                             type="button"
@@ -311,6 +461,15 @@ export default function OrganizationMemberTable({
             className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700"
           >
             {getErrorMessage(resendMutation.error)}
+          </div>
+        )}
+
+        {statusMutation.isError && (
+          <div
+            role="alert"
+            className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700"
+          >
+            {getErrorMessage(statusMutation.error)}
           </div>
         )}
       </div>

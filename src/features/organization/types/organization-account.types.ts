@@ -91,3 +91,10 @@ export interface UpdateOrganizationAccountResponse {
   role?: OrganizationAccountRole;
   profile: OrganizationAccountProfile;
 }
+
+export interface ChangeOrganizationAccountStatusResponse {
+  accountId: string;
+  role: OrganizationAccountRole;
+  previousStatus: OrganizationAccountStatus;
+  status: "active" | "suspended" | "deactivated";
+}

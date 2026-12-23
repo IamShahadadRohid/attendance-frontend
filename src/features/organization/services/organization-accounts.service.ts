@@ -4,11 +4,11 @@ import type {
   ChangeOrganizationAccountStatusInput,
   CreateOrganizationAccountInput,
   CreateOrganizationAccountResponse,
-  OrganizationAccount,
   OrganizationAccountFilters,
   OrganizationAccountListResponse,
   UpdateOrganizationAccountInput,
   UpdateOrganizationAccountResponse,
+  ChangeOrganizationAccountStatusResponse,
 } from "../types/organization-account.types";
 
 interface ApiResponse<T> {
@@ -23,6 +23,11 @@ export interface ResendOrganizationAccountActivationResponse {
   activationEmailSent: boolean;
   activationUrl: string;
   activationExpiresAt: string;
+}
+
+export interface DeactivateOwnerOrganizationAccountResponse {
+  accountId: string;
+  status: "deactivated";
 }
 
 export async function getOrganizationAccounts(
@@ -83,11 +88,10 @@ export async function updateOwnerOrganizationAccount(
 export async function changeOrganizationAccountStatus(
   accountId: string,
   input: ChangeOrganizationAccountStatusInput,
-): Promise<OrganizationAccount> {
-  const response = await api.patch<ApiResponse<OrganizationAccount>>(
-    `/organization/accounts/${encodeURIComponent(accountId)}/status`,
-    input,
-  );
+): Promise<ChangeOrganizationAccountStatusResponse> {
+  const response = await api.patch<
+    ApiResponse<ChangeOrganizationAccountStatusResponse>
+  >(`/organization/accounts/${encodeURIComponent(accountId)}/status`, input);
 
   return response.data.data;
 }
@@ -100,6 +104,16 @@ export async function resendOrganizationAccountActivation(
   >(
     `/organization/accounts/${encodeURIComponent(accountId)}/activation/resend`,
   );
+
+  return response.data.data;
+}
+
+export async function deactivateOwnerOrganizationAccount(
+  accountId: string,
+): Promise<DeactivateOwnerOrganizationAccountResponse> {
+  const response = await api.delete<
+    ApiResponse<DeactivateOwnerOrganizationAccountResponse>
+  >(`/organization/accounts/owners/${encodeURIComponent(accountId)}`);
 
   return response.data.data;
 }
