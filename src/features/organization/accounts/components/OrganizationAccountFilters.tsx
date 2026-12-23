@@ -2,7 +2,7 @@ import type {
   OrganizationAccountFilters,
   OrganizationAccountRole,
   OrganizationAccountStatus,
-} from "../types/organization-account.types";
+} from "../../types/organization-account.types";
 
 interface OrganizationMemberFiltersProps {
   filters: OrganizationAccountFilters;

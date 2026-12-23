@@ -4,7 +4,6 @@ import { useAuth } from "../../identity/hooks/useAuth";
 
 import { useOrganizationAccounts } from "../hooks/useOrganizationAccounts";
 
-import OrganizationMemberFilters from "../components/OrganizationMemberFilters";
 import OrganizationMemberTable from "../components/OrganizationMemberTable";
 import CreateOrganizationAccountModal from "../components/CreateOrganizationAccountModal";
 
@@ -12,6 +11,7 @@ import type {
   OrganizationAccountFilters,
   OrganizationAccountRole,
 } from "../types/organization-account.types";
+import OrganizationMemberFilters from "../accounts/components/OrganizationAccountFilters";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
