@@ -1,26 +1,10 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, useRoutes } from "react-router-dom";
+import type { RouteObject } from "react-router-dom";
 
-import { ProtectedRoute } from "./ProtectedRoute";
-
-import AdminLayout from "../../layouts/admin/AdminLayout";
-import EmployeeLayout from "../../layouts/employee/EmployeeLayout";
-
-import AdminDashboardPage from "../../features/attendance/AdminDashboardPage";
-import AdminAttendancePage from "../../features/attendance/AdminAttendancePage";
-import AttendanceReviewsPage from "../../features/attendance/AttendanceReviewsPage";
-import EmployeeAttendanceHistoryPage from "../../features/attendance/EmployeeAttendanceHistoryPage";
-import EmployeeDashboardPage from "../../features/attendance/EmployeeDashboardPage";
-import MyAttendanceHistoryPage from "../../features/attendance/MyAttendanceHistoryPage";
-
-import EmployeeManagementPage from "../../features/employee/EmployeeManagementPage";
-import EmployeeDetailsPage from "../../features/employee/EmployeeDetailsPage";
-
-import ScheduleManagementPage from "../../features/schedule/ScheduleManagementPage";
-import AdminLocationsMap from "../../features/locations/components/AdminLocationsMap";
-
-import OrganizationMembersPage from "../../features/organization/pages/OrganizationMembersPage";
-import MyAccountPage from "../../features/account/pages/MyAccountPage";
-import EmployeeProfileSettingsPage from "../../features/account/pages/EmployeeProfileSettingsPage";
+import { authRoutes } from "./AuthRoutes";
+import { platformRoutes } from "./PlatformRoutes";
+import { organizationRoutes } from "./OrganizationRoutes";
+import { employeeRoutes } from "./EmployeeRoutes";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -33,64 +17,21 @@ function PlaceholderPage({ title }: { title: string }) {
   );
 }
 
+const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <Navigate to="/employee/login" replace />,
+  },
+  ...authRoutes,
+  ...platformRoutes,
+  ...organizationRoutes,
+  ...employeeRoutes,
+  {
+    path: "*",
+    element: <PlaceholderPage title="404 - Page Not Found" />,
+  },
+];
+
 export default function AppRoutes() {
-  return (
-    <>
-      <AuthRoutes />
-      <PlatformRoutes />
-
-      <Routes>
-        <Route path="/" element={<Navigate to="/employee/login" replace />} />
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute accountType="organization">
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="account" element={<MyAccountPage />} />
-          <Route path="employees" element={<EmployeeManagementPage />} />
-          <Route path="members" element={<OrganizationMembersPage />} />
-          <Route path="locations" element={<AdminLocationsMap />} />
-          <Route
-            path="employees/:employeeId"
-            element={<EmployeeDetailsPage />}
-          />
-          <Route path="attendance" element={<AdminAttendancePage />} />
-          <Route
-            path="attendance/reviews"
-            element={<AttendanceReviewsPage />}
-          />
-          <Route
-            path="attendance/:employeeId"
-            element={<EmployeeAttendanceHistoryPage />}
-          />
-          <Route path="schedule" element={<ScheduleManagementPage />} />
-        </Route>
-
-        <Route
-          path="/employee"
-          element={
-            <ProtectedRoute accountType="employee">
-              <EmployeeLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<EmployeeDashboardPage />} />
-          <Route path="attendance" element={<MyAttendanceHistoryPage />} />
-          <Route path="settings" element={<EmployeeProfileSettingsPage />} />
-        </Route>
-
-        <Route
-          path="*"
-          element={<PlaceholderPage title="404 - Page Not Found" />}
-        />
-      </Routes>
-    </>
-  );
+  return useRoutes(routes);
 }
