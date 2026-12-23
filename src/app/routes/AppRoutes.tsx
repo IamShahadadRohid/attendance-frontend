@@ -1,14 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
+import AuthRoutes from "./AuthRoutes";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { GuestRoute } from "./GuestRoute";
-
-import { OrganizationLoginPage } from "../../features/identity/pages/OrganizationLoginPage";
-import { EmployeeLoginPage } from "../../features/identity/pages/EmployeeLoginPage";
-import PlatformLoginPage from "../../features/identity/pages/PlatformLoginPage";
-
-import { PlatformRoute } from "../../features/platform-auth/PlatformRoute";
-import { PlatformGuestRoute } from "../../features/platform-auth/PlatformGuestRoute";
 
 import AdminLayout from "../../layouts/admin/AdminLayout";
 import EmployeeLayout from "../../layouts/employee/EmployeeLayout";
@@ -53,122 +46,84 @@ function PlaceholderPage({ title }: { title: string }) {
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      {/* Default route */}
-      <Route path="/" element={<Navigate to="/employee/login" replace />} />
+    <>
+      <AuthRoutes />
 
-      {/* Organization authentication */}
-      <Route
-        path="/admin/login"
-        element={
-          <GuestRoute>
-            <OrganizationLoginPage />
-          </GuestRoute>
-        }
-      />
+      <Routes>
+        <Route path="/" element={<Navigate to="/employee/login" replace />} />
 
-      {/* Employee authentication */}
-      <Route
-        path="/employee/login"
-        element={
-          <GuestRoute>
-            <EmployeeLoginPage />
-          </GuestRoute>
-        }
-      />
-
-      {/* Platform authentication */}
-      <Route element={<PlatformGuestRoute />}>
-        <Route path="/platform/login" element={<PlatformLoginPage />} />
-      </Route>
-
-      {/* Platform application */}
-      <Route element={<PlatformRoute />}>
-        <Route path="/platform" element={<PlatformLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-
-          <Route path="dashboard" element={<PlatformDashboardPage />} />
-
-          <Route path="organizations" element={<PlatformOrganizationsPage />} />
-
-          <Route
-            path="organizations/new"
-            element={<CreatePlatformOrganizationPage />}
-          />
-
-          <Route
-            path="organizations/:id"
-            element={<PlatformOrganizationDetailsPage />}
-          />
-
-          <Route path="users/new" element={<CreatePlatformUserPage />} />
-
-          <Route path="users/:id" element={<PlatformUserDetailsPage />} />
-
-          <Route path="users" element={<PlatformUsersPage />} />
-
-          <Route path="account" element={<PlatformAccountPage />} />
+        <Route element={<ProtectedRoute accountType="platform" />}>
+          <Route path="/platform" element={<PlatformLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<PlatformDashboardPage />} />
+            <Route
+              path="organizations"
+              element={<PlatformOrganizationsPage />}
+            />
+            <Route
+              path="organizations/new"
+              element={<CreatePlatformOrganizationPage />}
+            />
+            <Route
+              path="organizations/:id"
+              element={<PlatformOrganizationDetailsPage />}
+            />
+            <Route path="users/new" element={<CreatePlatformUserPage />} />
+            <Route path="users/:id" element={<PlatformUserDetailsPage />} />
+            <Route path="users" element={<PlatformUsersPage />} />
+            <Route path="account" element={<PlatformAccountPage />} />
+          </Route>
         </Route>
-      </Route>
-
-      {/* Organization application */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute accountType="organization">
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Navigate to="dashboard" replace />} />
-
-        <Route path="dashboard" element={<AdminDashboardPage />} />
-
-        <Route path="account" element={<MyAccountPage />} />
-
-        <Route path="employees" element={<EmployeeManagementPage />} />
-
-        <Route path="members" element={<OrganizationMembersPage />} />
-
-        <Route path="locations" element={<AdminLocationsMap />} />
-
-        <Route path="employees/:employeeId" element={<EmployeeDetailsPage />} />
-
-        <Route path="attendance" element={<AdminAttendancePage />} />
-
-        <Route path="attendance/reviews" element={<AttendanceReviewsPage />} />
 
         <Route
-          path="attendance/:employeeId"
-          element={<EmployeeAttendanceHistoryPage />}
+          path="/admin"
+          element={
+            <ProtectedRoute accountType="organization">
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="account" element={<MyAccountPage />} />
+          <Route path="employees" element={<EmployeeManagementPage />} />
+          <Route path="members" element={<OrganizationMembersPage />} />
+          <Route path="locations" element={<AdminLocationsMap />} />
+          <Route
+            path="employees/:employeeId"
+            element={<EmployeeDetailsPage />}
+          />
+          <Route path="attendance" element={<AdminAttendancePage />} />
+          <Route
+            path="attendance/reviews"
+            element={<AttendanceReviewsPage />}
+          />
+          <Route
+            path="attendance/:employeeId"
+            element={<EmployeeAttendanceHistoryPage />}
+          />
+          <Route path="schedule" element={<ScheduleManagementPage />} />
+        </Route>
+
+        <Route
+          path="/employee"
+          element={
+            <ProtectedRoute accountType="employee">
+              <EmployeeLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<EmployeeDashboardPage />} />
+          <Route path="attendance" element={<MyAttendanceHistoryPage />} />
+          <Route path="settings" element={<EmployeeProfileSettingsPage />} />
+        </Route>
+
+        <Route
+          path="*"
+          element={<PlaceholderPage title="404 - Page Not Found" />}
         />
-
-        <Route path="schedule" element={<ScheduleManagementPage />} />
-      </Route>
-
-      {/* Employee application */}
-      <Route
-        path="/employee"
-        element={
-          <ProtectedRoute accountType="employee">
-            <EmployeeLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Navigate to="dashboard" replace />} />
-
-        <Route path="dashboard" element={<EmployeeDashboardPage />} />
-
-        <Route path="attendance" element={<MyAttendanceHistoryPage />} />
-
-        <Route path="settings" element={<EmployeeProfileSettingsPage />} />
-      </Route>
-
-      {/* 404 */}
-      <Route
-        path="*"
-        element={<PlaceholderPage title="404 - Page Not Found" />}
-      />
-    </Routes>
+      </Routes>
+    </>
   );
 }
