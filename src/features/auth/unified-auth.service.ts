@@ -1,4 +1,4 @@
-import api, { setAccessToken } from "../../lib/api";
+import api, { getAccessToken, setAccessToken } from "../../lib/api";
 
 import type {
   AccountType,
@@ -92,5 +92,5 @@ export async function logout(): Promise<void> {
 }
 
 export function getCurrentAccessToken(): string | null {
-  return null;
+  return getAccessToken();
 }

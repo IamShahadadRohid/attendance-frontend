@@ -1,18 +1,24 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import { API_DEFAULTS } from "../shared/constants/api.constants";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 if (!API_BASE_URL) {
   throw new Error("VITE_API_BASE_URL is not configured.");
 }
 
-/**
- * Access token is kept in memory only.
- * It will be populated by the unified authentication service.
- */
 let accessToken: string | null = null;
 
 let unauthorizedHandler: (() => void) | null = null;
+
+let refreshHandler: (() => Promise<string>) | null = null;
+
+let refreshPromise: Promise<string> | null = null;
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
 export function setAccessToken(token: string | null): void {
   accessToken = token;
@@ -22,16 +28,19 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
-/**
- * AuthProvider can register a handler for authentication failures.
- * Refresh orchestration will be implemented in Phase 2.
- */
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+export function setRefreshHandler(
+  handler: (() => Promise<string>) | null,
+): void {
+  refreshHandler = handler;
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: API_DEFAULTS.TIMEOUT_MS,
   withCredentials: true,
   headers: {
     Accept: "application/json",
@@ -50,19 +59,57 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      unauthorizedHandler?.();
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry
+    ) {
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    const requestUrl = originalRequest.url ?? "";
+
+    const isAuthenticationEndpoint =
+      requestUrl.includes("/auth/platform/login") ||
+      requestUrl.includes("/auth/organization/login") ||
+      requestUrl.includes("/auth/employee/login") ||
+      requestUrl.includes("/auth/platform/refresh") ||
+      requestUrl.includes("/auth/organization/refresh") ||
+      requestUrl.includes("/auth/employee/refresh");
+
+    if (isAuthenticationEndpoint || !refreshHandler) {
+      unauthorizedHandler?.();
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = refreshHandler().finally(() => {
+          refreshPromise = null;
+        });
+      }
+
+      const newToken = await refreshPromise;
+
+      originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
+      return api(originalRequest);
+    } catch (refreshError) {
+      unauthorizedHandler?.();
+
+      return Promise.reject(refreshError);
+    }
   },
 );
 
 /**
  * Temporary compatibility exports.
- * All three names reference the same Axios instance.
- * They will be removed after the unified auth migration.
+ * These all reference the same Axios instance.
  */
 export const adminApi = api;
 export const employeeApi = api;
@@ -70,13 +117,6 @@ export const platformApi = api;
 
 export default api;
 
-/**
- * Builds an organization-scoped API path.
- *
- * Example:
- * organizationApiPath("organizationId", "/employees")
- * => "/organizations/organizationId/employees"
- */
 export function organizationApiPath(
   organizationId: string,
   path: string,

@@ -1,21 +1,39 @@
 export type AccountType = "platform" | "organization" | "employee";
 
-export type AuthenticatedRole =
-  | "owner"
-  | "admin"
-  | "hr"
-  | "employee"
-  | "super_admin";
+export type PlatformRole = "super_admin" | "admin" | "support";
 
-export interface AuthenticatedUser {
+export type OrganizationRole = "owner" | "admin" | "hr";
+
+export type AuthenticatedRole = PlatformRole | OrganizationRole | "employee";
+
+interface BaseAuthenticatedUser {
   identityId: string;
   sessionId: string;
-  accountType: AccountType;
   accountId: string;
-  organizationId?: string;
-  role: AuthenticatedRole;
-  securityVersion?: number;
 }
+
+export interface PlatformAuthenticatedUser extends BaseAuthenticatedUser {
+  accountType: "platform";
+  role: PlatformRole;
+  securityVersion: number;
+}
+
+export interface OrganizationAuthenticatedUser extends BaseAuthenticatedUser {
+  accountType: "organization";
+  organizationId: string;
+  role: OrganizationRole;
+}
+
+export interface EmployeeAuthenticatedUser extends BaseAuthenticatedUser {
+  accountType: "employee";
+  organizationId: string;
+  role: "employee";
+}
+
+export type AuthenticatedUser =
+  | PlatformAuthenticatedUser
+  | OrganizationAuthenticatedUser
+  | EmployeeAuthenticatedUser;
 
 export interface AuthTokenData {
   user: AuthenticatedUser;
