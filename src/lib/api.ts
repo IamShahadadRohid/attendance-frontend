@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -6,32 +6,69 @@ if (!API_BASE_URL) {
   throw new Error("VITE_API_BASE_URL is not configured.");
 }
 
-function createApiClient(tokenKey: string) {
-  const api = axios.create({
-    baseURL: API_BASE_URL,
-  });
+/**
+ * Access token is kept in memory only.
+ * It will be populated by the unified authentication service.
+ */
+let accessToken: string | null = null;
 
-  api.interceptors.request.use((config) => {
-    const token = localStorage.getItem(tokenKey);
+let unauthorizedHandler: (() => void) | null = null;
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  });
-
-  return api;
+export function setAccessToken(token: string | null): void {
+  accessToken = token;
 }
 
-// Organization admin authentication
-export const adminApi = createApiClient("attendance_admin_token");
+export function getAccessToken(): string | null {
+  return accessToken;
+}
 
-// Employee authentication
-export const employeeApi = createApiClient("attendance_employee_token");
+/**
+ * AuthProvider can register a handler for authentication failures.
+ * Refresh orchestration will be implemented in Phase 2.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
 
-// Platform owner, admin and support authentication
-export const platformApi = createApiClient("attendance_platform_token");
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  headers: {
+    Accept: "application/json",
+  },
+});
+
+api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  } else {
+    delete config.headers.Authorization;
+  }
+
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      unauthorizedHandler?.();
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+/**
+ * Temporary compatibility exports.
+ * All three names reference the same Axios instance.
+ * They will be removed after the unified auth migration.
+ */
+export const adminApi = api;
+export const employeeApi = api;
+export const platformApi = api;
+
+export default api;
 
 /**
  * Builds an organization-scoped API path.
