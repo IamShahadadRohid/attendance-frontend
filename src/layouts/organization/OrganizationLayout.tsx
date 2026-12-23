@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../features/auth/useAuth";
+import { useAuth } from "../../features/identity/hooks/useAuth";
 import { useMyAccountProfile } from "../../features/account/hooks/useMyAccountProfile";
+
 import leadLogo from "../../assets/lead.png";
 
 import { LuCalendarDays, LuLayoutDashboard, LuMapPin } from "react-icons/lu";
@@ -21,7 +22,6 @@ const navigation = [
         name: "Dashboard",
         path: "/admin/dashboard",
         icon: LuLayoutDashboard,
-        permission: "organization.dashboard.view",
       },
     ],
   },
@@ -32,31 +32,26 @@ const navigation = [
         name: "Employees",
         path: "/admin/employees",
         icon: FaRegUser,
-        permission: "employees.view",
       },
       {
         name: "Members",
         path: "/admin/members",
         icon: FaUsers,
-        permission: "organization.members.view",
       },
       {
         name: "Locations",
         path: "/admin/locations",
         icon: LuMapPin,
-        permission: "organization.settings.view",
       },
       {
         name: "Attendance",
         path: "/admin/attendance",
         icon: TbCalendarClock,
-        permission: "attendance.view",
       },
       {
         name: "Attendance Reviews",
         path: "/admin/attendance/reviews",
         icon: TbEyeCog,
-        permission: "attendance.review",
       },
     ],
   },
@@ -67,27 +62,25 @@ const navigation = [
         name: "Schedule & Holidays",
         path: "/admin/schedule",
         icon: LuCalendarDays,
-        permission: "schedules.view",
       },
     ],
   },
 ];
 
 function formatRole(role?: string) {
-  if (!role) return "Admin";
+  if (!role) return "Organization User";
 
   const labels: Record<string, string> = {
     owner: "Owner",
     admin: "Admin",
-    moderator: "Manager",
+    hr: "HR Manager",
   };
 
   return labels[role] ?? role.replaceAll("_", " ");
 }
 
 export default function OrganizationLayout() {
-  const { admin, logoutAdmin, activeOrganizationId, selectOrganization } =
-    useAuth();
+  const { user, logout } = useAuth();
 
   const { data: accountProfile } = useMyAccountProfile();
 
@@ -96,60 +89,26 @@ export default function OrganizationLayout() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isAccountPage = location.pathname === "/admin/account";
+  const organizationUser = user?.accountType === "organization" ? user : null;
 
-  const activeOrganization =
-    admin?.organizations.find(
-      (organization) => organization.id === activeOrganizationId,
-    ) ?? null;
+  const { role } = organizationUser ?? {};
 
-  const isOwnerOrAdmin =
-    activeOrganization?.role === "owner" ||
-    activeOrganization?.role === "admin";
+  const displayedName = accountProfile?.fullName || "Organization User";
 
-  function hasPermission(permission?: string) {
-    if (!activeOrganization) return false;
-
-    if (isOwnerOrAdmin) return true;
-
-    if (!permission) return false;
-
-    return activeOrganization.permissions.includes(permission);
-  }
-
-  const visibleNavigation = navigation
-    .map((section) => ({
-      ...section,
-      items: section.items.filter((item) => hasPermission(item.permission)),
-    }))
-    .filter((section) => section.items.length > 0);
-
-  function handleLogout() {
-    logoutAdmin();
-    setMobileMenuOpen(false);
-    navigate("/admin/login", { replace: true });
-  }
+  const userInitial = displayedName.trim().charAt(0).toUpperCase() || "U";
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
   }
 
-  function handleOrganizationChange(
-    event: React.ChangeEvent<HTMLSelectElement>,
-  ) {
-    const organizationId = event.target.value;
-
-    if (!organizationId) return;
-
-    selectOrganization(organizationId);
-    closeMobileMenu();
-    navigate("/admin/dashboard", { replace: true });
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      closeMobileMenu();
+      navigate("/admin/login", { replace: true });
+    }
   }
-
-  const displayedName =
-    accountProfile?.fullName || admin?.fullName || "Administrator";
-
-  const adminInitial = displayedName.trim().charAt(0).toUpperCase() || "A";
 
   const sidebarContent = (
     <>
@@ -170,55 +129,49 @@ export default function OrganizationLayout() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-6">
-        {activeOrganization ? (
-          visibleNavigation.map((section) => (
-            <div key={section.label} className="mb-7 last:mb-0">
-              <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                {section.label}
-              </p>
+        {navigation.map((section) => (
+          <div key={section.label} className="mb-7 last:mb-0">
+            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              {section.label}
+            </p>
 
-              <nav className="space-y-1">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
+            <nav className="space-y-1">
+              {section.items.map((item) => {
+                const Icon = item.icon;
 
-                  return (
-                    <NavLink
-                      key={item.path}
-                      to={item.path}
-                      end={
-                        item.path === "/admin/attendance" ||
-                        item.path === "/admin/locations"
-                      }
-                      onClick={closeMobileMenu}
-                      className={({ isActive }) =>
-                        [
-                          "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors duration-150",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F40026] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030708]",
-                          isActive
-                            ? "bg-[#F40026] text-white"
-                            : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
-                        ].join(" ")
-                      }
-                    >
-                      <Icon size={18} className="shrink-0" strokeWidth={1.8} />
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={
+                      item.path === "/admin/attendance" ||
+                      item.path === "/admin/locations"
+                    }
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      [
+                        "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors duration-150",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F40026] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030708]",
+                        isActive
+                          ? "bg-[#F40026] text-white"
+                          : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
+                      ].join(" ")
+                    }
+                  >
+                    <Icon size={18} className="shrink-0" strokeWidth={1.8} />
 
-                      <span className="min-w-0 flex-1">{item.name}</span>
+                    <span className="min-w-0 flex-1">{item.name}</span>
 
-                      <BiChevronRight
-                        size={16}
-                        className="shrink-0 opacity-0 transition group-hover:opacity-60"
-                      />
-                    </NavLink>
-                  );
-                })}
-              </nav>
-            </div>
-          ))
-        ) : (
-          <p className="px-3 text-xs leading-6 text-slate-500">
-            Select an organization to access its workspace.
-          </p>
-        )}
+                    <BiChevronRight
+                      size={16}
+                      className="shrink-0 opacity-0 transition group-hover:opacity-60"
+                    />
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        ))}
 
         <div className="mb-7">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
@@ -314,7 +267,7 @@ export default function OrganizationLayout() {
 
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-[#030708]">
-                {activeOrganization?.name ?? "Organization Workspace"}
+                Organization Workspace
               </p>
 
               <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
@@ -324,58 +277,24 @@ export default function OrganizationLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            {admin?.organizations && admin.organizations.length > 0 && (
-              <select
-                aria-label="Select organization"
-                value={activeOrganizationId ?? ""}
-                onChange={handleOrganizationChange}
-                className="max-w-[150px] rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#F40026] focus:ring-2 focus:ring-[#F40026]/10 sm:max-w-[220px] sm:px-3 sm:text-sm"
-              >
-                {!activeOrganizationId && (
-                  <option value="" disabled>
-                    Select organization
-                  </option>
-                )}
-
-                {admin.organizations.map((organization) => (
-                  <option key={organization.id} value={organization.id}>
-                    {organization.name}
-                  </option>
-                ))}
-              </select>
-            )}
-
             <div className="hidden text-right sm:block">
               <p className="text-[13px] font-semibold text-[#030708]">
                 {displayedName}
               </p>
 
               <p className="mt-0.5 text-[11px] capitalize text-slate-500">
-                {formatRole(activeOrganization?.role)}
+                {formatRole(role)}
               </p>
             </div>
 
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#030708] text-sm font-bold uppercase text-white ring-2 ring-slate-100">
-              {adminInitial}
+              {userInitial}
             </div>
           </div>
         </header>
 
         <main className="min-h-[calc(100vh-72px)] w-full p-4 sm:p-6 lg:p-8">
-          {!activeOrganization && !isAccountPage ? (
-            <div className="mx-auto mt-12 max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-              <h2 className="text-lg font-bold text-[#030708]">
-                Select an organization
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                Choose an organization from the selector above to open its
-                workspace and manage its attendance.
-              </p>
-            </div>
-          ) : (
-            <Outlet />
-          )}
+          <Outlet />
         </main>
       </div>
     </div>
