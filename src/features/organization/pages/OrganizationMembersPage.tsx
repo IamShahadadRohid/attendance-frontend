@@ -4,8 +4,8 @@ import { useAuth } from "../../identity/hooks/useAuth";
 
 import { useOrganizationAccounts } from "../hooks/useOrganizationAccounts";
 
-import OrganizationMemberTable from "../components/OrganizationMemberTable";
-import CreateOrganizationAccountModal from "../components/CreateOrganizationAccountModal";
+import OrganizationAccountTable from "../accounts/components/OrganizationAccountTable";
+import CreateOrganizationAccountModal from "../accounts/components/CreateOrganizationAccountModal";
 
 import type {
   OrganizationAccountFilters,
@@ -178,7 +178,7 @@ export default function OrganizationMembersPage() {
           </div>
         )}
 
-        <OrganizationMemberTable members={accounts} isLoading={isLoading} />
+        <OrganizationAccountTable members={accounts} isLoading={isLoading} />
 
         {pagination && pagination.totalPages > 1 && (
           <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">

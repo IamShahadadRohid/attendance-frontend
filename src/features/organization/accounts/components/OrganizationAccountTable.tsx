@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useAuth } from "../../identity/hooks/useAuth";
+import { useAuth } from "../../../identity/hooks/useAuth";
 
-import EditOrganizationMemberModal from "./EditOrganizationMemberModal";
+import EditOrganizationMemberModal from "../../components/EditOrganizationMemberModal";
 
 import {
   changeOrganizationAccountStatus,
   deactivateOwnerOrganizationAccount,
   resendOrganizationAccountActivation,
   type ResendOrganizationAccountActivationResponse,
-} from "../services/organization-accounts.service";
+} from "../../services/organization-accounts.service";
 
-import type { OrganizationAccount } from "../types/organization-account.types";
+import type { OrganizationAccount } from "../../types/organization-account.types";
 
 interface OrganizationMemberTableProps {
   members: OrganizationAccount[];
@@ -53,7 +53,7 @@ function getErrorMessage(error: unknown) {
   return "Something went wrong. Please try again.";
 }
 
-export default function OrganizationMemberTable({
+export default function OrganizationAccountTable({
   members,
   isLoading = false,
 }: OrganizationMemberTableProps) {

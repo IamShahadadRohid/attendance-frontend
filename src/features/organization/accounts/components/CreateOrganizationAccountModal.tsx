@@ -1,20 +1,20 @@
+import axios from "axios";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { FiCheckCircle, FiCopy, FiX } from "react-icons/fi";
 
-import { useAuth } from "../../identity/hooks/useAuth";
+import { useAuth } from "../../../identity/hooks/useAuth";
 
 import {
   createOrganizationAccount,
   createOwnerOrganizationAccount,
-} from "../services/organization-accounts.service";
+} from "../../services/organization-accounts.service";
 
 import type {
   CreateOrganizationAccountInput,
   CreateOrganizationAccountResponse,
   OrganizationAccountRole,
-} from "../types/organization-account.types";
+} from "../../types/organization-account.types";
 
 interface CreateOrganizationAccountModalProps {
   onClose: () => void;
