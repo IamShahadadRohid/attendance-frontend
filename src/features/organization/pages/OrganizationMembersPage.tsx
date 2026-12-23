@@ -1,47 +1,32 @@
 import { useState } from "react";
 
-import { useAuth } from "../../auth/useAuth";
-import { useOrganizationMembers } from "../hooks/useOrganizationMembers";
-import { useOrganizationMemberMutations } from "../hooks/useOrganizationMemberMutations";
+import { useOrganizationAccounts } from "../hooks/useOrganizationAccounts";
 
 import OrganizationMemberFilters from "../components/OrganizationMemberFilters";
 import OrganizationMemberTable from "../components/OrganizationMemberTable";
-import AddOrganizationMemberModal from "../components/AddOrganizationMemberModal";
-import EditOrganizationMemberModal from "../components/EditOrganizationMemberModal";
 
-import type {
-  OrganizationMembership,
-  OrganizationMembershipFilters,
-} from "../types/organization-member.types";
+import type { OrganizationAccountFilters } from "../types/organization-account.types";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
+
   return "Something went wrong. Please try again.";
 }
 
 export default function OrganizationMembersPage() {
-  const { activeOrganizationId } = useAuth();
-
-  const [filters, setFilters] = useState<OrganizationMembershipFilters>({
+  const [filters, setFilters] = useState<OrganizationAccountFilters>({
     page: 1,
     limit: 20,
   });
 
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [editingMember, setEditingMember] =
-    useState<OrganizationMembership | null>(null);
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useOrganizationAccounts(filters);
 
-  const { data, isLoading, isError, error, refetch } =
-    useOrganizationMembers(filters);
-
-  const { updateMember, isUpdating, updateError, resetUpdateError } =
-    useOrganizationMemberMutations(filters);
-
-  const members = data?.memberships ?? [];
+  const accounts = data?.accounts ?? [];
   const pagination = data?.pagination;
 
   function handleFilterChange(
-    nextFilters: Partial<OrganizationMembershipFilters>,
+    nextFilters: Partial<OrganizationAccountFilters>,
   ) {
     setFilters((current) => ({
       ...current,
@@ -50,107 +35,71 @@ export default function OrganizationMembersPage() {
     }));
   }
 
-  async function handleDeactivate(membership: OrganizationMembership) {
-    const memberName = membership.member?.fullName ?? "this member";
-
-    const confirmed = window.confirm(
-      `Deactivate ${memberName} from this organization?`,
-    );
-
-    if (!confirmed) return;
-
-    resetUpdateError();
-
-    try {
-      await updateMember({
-        membershipId: membership._id,
-        input: { status: "inactive" },
-      });
-    } catch {
-      // The mutation error is displayed below.
-    }
-  }
-
-  function handleEdit(membership: OrganizationMembership) {
-    setEditingMember(membership);
-  }
-
-  if (!activeOrganizationId) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <h1 className="text-lg font-bold text-slate-900">
-          No organization selected
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Select an organization to manage its members.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#030708]">
-            Organization Members
+            Organization Accounts
           </h1>
+
           <p className="mt-1 text-sm text-slate-500">
-            Manage the people who have access to this organization.
+            Manage the accounts that have access to this organization.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center justify-center rounded-lg bg-[#F40026] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F40026] focus-visible:ring-offset-2"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Add employee
+          {isFetching ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Total members</p>
+          <p className="text-xs font-medium text-slate-500">
+            Matching accounts
+          </p>
+
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {pagination?.total ?? members.length}
+            {pagination?.total ?? 0}
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Active members</p>
+          <p className="text-xs font-medium text-slate-500">
+            Accounts on this page
+          </p>
+
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {members.filter((member) => member.status === "active").length}
+            {accounts.length}
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Inactive members</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {members.filter((member) => member.status === "inactive").length}
+          <p className="text-xs font-medium text-slate-500">
+            Active on this page
+          </p>
+
+          <p className="mt-2 text-2xl font-bold text-emerald-700">
+            {accounts.filter((account) => account.status === "active").length}
           </p>
         </div>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Members list
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                View and manage organization memberships.
-              </p>
-            </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Accounts list
+            </h2>
 
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              Refresh
-            </button>
+            <p className="mt-1 text-xs text-slate-500">
+              Search and filter organization accounts.
+            </p>
           </div>
 
           <div className="mt-4">
@@ -164,11 +113,13 @@ export default function OrganizationMembersPage() {
         {isError && (
           <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4">
             <p className="text-sm font-medium text-red-700">
-              Could not load organization members.
+              Could not load organization accounts.
             </p>
+
             <p className="mt-1 text-xs text-red-600">
               {getErrorMessage(error)}
             </p>
+
             <button
               type="button"
               onClick={() => void refetch()}
@@ -179,35 +130,24 @@ export default function OrganizationMembersPage() {
           </div>
         )}
 
-        {updateError && (
-          <div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {getErrorMessage(updateError)}
-          </div>
-        )}
-
-        <OrganizationMemberTable
-          members={members}
-          isLoading={isLoading || isUpdating}
-          onEdit={handleEdit}
-          onDeactivate={handleDeactivate}
-        />
+        <OrganizationMemberTable members={accounts} isLoading={isLoading} />
 
         {pagination && pagination.totalPages > 1 && (
           <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-slate-500">
               Page {pagination.page} of {pagination.totalPages}
               {" · "}
-              {pagination.total} members
+              {pagination.total} accounts
             </p>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={pagination.page <= 1}
+                disabled={pagination.page <= 1 || isFetching}
                 onClick={() =>
                   setFilters((current) => ({
                     ...current,
-                    page: Math.max(1, (current.page ?? 1) - 1),
+                    page: Math.max(1, pagination.page - 1),
                   }))
                 }
                 className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -217,14 +157,13 @@ export default function OrganizationMembersPage() {
 
               <button
                 type="button"
-                disabled={pagination.page >= pagination.totalPages}
+                disabled={
+                  pagination.page >= pagination.totalPages || isFetching
+                }
                 onClick={() =>
                   setFilters((current) => ({
                     ...current,
-                    page: Math.min(
-                      pagination.totalPages,
-                      (current.page ?? 1) + 1,
-                    ),
+                    page: Math.min(pagination.totalPages, pagination.page + 1),
                   }))
                 }
                 className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -235,23 +174,6 @@ export default function OrganizationMembersPage() {
           </div>
         )}
       </section>
-
-      {showAddModal && (
-        <AddOrganizationMemberModal
-          organizationId={activeOrganizationId}
-          onClose={() => setShowAddModal(false)}
-          onSuccess={() => setShowAddModal(false)}
-        />
-      )}
-
-      {editingMember && (
-        <EditOrganizationMemberModal
-          organizationId={activeOrganizationId}
-          membership={editingMember}
-          onClose={() => setEditingMember(null)}
-          onSuccess={() => setEditingMember(null)}
-        />
-      )}
     </div>
   );
 }
