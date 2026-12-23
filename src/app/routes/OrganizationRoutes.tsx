@@ -3,7 +3,7 @@ import type { RouteObject } from "react-router-dom";
 
 import { ProtectedRoute } from "./ProtectedRoute";
 
-import AdminLayout from "../../layouts/admin/AdminLayout";
+import OrganizationLayout from "../../layouts/organization/OrganizationLayout";
 
 import AdminDashboardPage from "../../features/attendance/AdminDashboardPage";
 import AdminAttendancePage from "../../features/attendance/AdminAttendancePage";
@@ -23,7 +23,7 @@ export const organizationRoutes: RouteObject[] = [
   {
     element: (
       <ProtectedRoute accountType="organization">
-        <AdminLayout />
+        <OrganizationLayout />
       </ProtectedRoute>
     ),
     children: [

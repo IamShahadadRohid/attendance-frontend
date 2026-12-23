@@ -85,7 +85,7 @@ function formatRole(role?: string) {
   return labels[role] ?? role.replaceAll("_", " ");
 }
 
-export default function AdminLayout() {
+export default function OrganizationLayout() {
   const { admin, logoutAdmin, activeOrganizationId, selectOrganization } =
     useAuth();
 
