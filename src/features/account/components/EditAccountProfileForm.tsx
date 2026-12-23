@@ -14,6 +14,12 @@ interface EditAccountProfileFormProps {
   onSubmit: (input: UpdateAccountProfileInput) => Promise<void>;
 }
 
+function getDateInputValue(value?: string | null): string {
+  if (!value) return "";
+
+  return value.slice(0, 10);
+}
+
 export default function EditAccountProfileForm({
   profile,
   isSaving,
@@ -22,28 +28,36 @@ export default function EditAccountProfileForm({
   onSubmit,
 }: EditAccountProfileFormProps) {
   const [fullName, setFullName] = useState(profile.fullName);
-  const [email, setEmail] = useState(profile.email);
+  const [designation, setDesignation] = useState(profile.designation);
+  const [dateOfBirth, setDateOfBirth] = useState(
+    getDateInputValue(profile.dateOfBirth),
+  );
+
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
     setFullName(profile.fullName);
-    setEmail(profile.email);
-  }, [profile.fullName, profile.email]);
+    setDesignation(profile.designation);
+    setDateOfBirth(getDateInputValue(profile.dateOfBirth));
+  }, [profile]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setValidationError(null);
 
     const normalizedName = fullName.trim();
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedDesignation = designation.trim();
 
     if (normalizedName.length < 2 || normalizedName.length > 100) {
       setValidationError("Full name must be between 2 and 100 characters.");
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setValidationError("Please enter a valid email address.");
+    if (
+      normalizedDesignation.length < 2 ||
+      normalizedDesignation.length > 100
+    ) {
+      setValidationError("Designation must be between 2 and 100 characters.");
       return;
     }
 
@@ -53,8 +67,14 @@ export default function EditAccountProfileForm({
       input.fullName = normalizedName;
     }
 
-    if (normalizedEmail !== profile.email.toLowerCase()) {
-      input.email = normalizedEmail;
+    if (normalizedDesignation !== profile.designation) {
+      input.designation = normalizedDesignation;
+    }
+
+    const previousDate = getDateInputValue(profile.dateOfBirth);
+
+    if (dateOfBirth !== previousDate) {
+      input.dateOfBirth = dateOfBirth || null;
     }
 
     if (Object.keys(input).length === 0) {
@@ -73,8 +93,9 @@ export default function EditAccountProfileForm({
             <h2 className="text-lg font-semibold text-gray-900">
               Edit profile
             </h2>
+
             <p className="mt-1 text-sm text-gray-500">
-              Update your account information.
+              Update your personal profile information.
             </p>
           </div>
 
@@ -97,11 +118,13 @@ export default function EditAccountProfileForm({
             >
               Full name
             </label>
+
             <input
               id="account-full-name"
               type="text"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
+              minLength={2}
               maxLength={100}
               required
               disabled={isSaving}
@@ -111,18 +134,39 @@ export default function EditAccountProfileForm({
 
           <div>
             <label
-              htmlFor="account-email"
+              htmlFor="account-designation"
               className="mb-1.5 block text-sm font-medium text-gray-700"
             >
-              Email address
+              Designation
             </label>
+
             <input
-              id="account-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              maxLength={254}
+              id="account-designation"
+              type="text"
+              value={designation}
+              onChange={(event) => setDesignation(event.target.value)}
+              minLength={2}
+              maxLength={100}
               required
+              disabled={isSaving}
+              className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#F40026] focus:ring-2 focus:ring-red-100 disabled:bg-gray-50"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="account-date-of-birth"
+              className="mb-1.5 block text-sm font-medium text-gray-700"
+            >
+              Date of birth
+            </label>
+
+            <input
+              id="account-date-of-birth"
+              type="date"
+              value={dateOfBirth}
+              onChange={(event) => setDateOfBirth(event.target.value)}
+              max={new Date().toISOString().slice(0, 10)}
               disabled={isSaving}
               className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#F40026] focus:ring-2 focus:ring-red-100 disabled:bg-gray-50"
             />
