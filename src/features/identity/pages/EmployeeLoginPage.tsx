@@ -8,8 +8,8 @@ import { normalizeBangladeshPhone } from "../../../utils/phone";
 import { BsArrowRight } from "react-icons/bs";
 import { BiPhone } from "react-icons/bi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { LoginLayout } from "../../auth/components/LoginLayout";
 import { FormError } from "../../auth/components/FormError";
+import { LoginLayout } from "../components/LoginLayout";
 
 export function EmployeeLoginPage() {
   const { login } = useAuth();
