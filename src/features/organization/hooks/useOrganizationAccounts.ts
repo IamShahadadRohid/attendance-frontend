@@ -15,17 +15,15 @@ export function useOrganizationAccounts(
 ) {
   const { user } = useAuth();
 
-  const isOrganizationUser = user?.accountType === "organization";
+  const canManageAccounts =
+    user?.accountType === "organization" &&
+    (user.role === "owner" || user.role === "admin");
 
   return useQuery({
     queryKey: organizationAccountsQueryKey(filters),
-
     queryFn: () => getOrganizationAccounts(filters),
-
-    enabled: isOrganizationUser,
-
+    enabled: canManageAccounts,
     placeholderData: (previousData) => previousData,
-
     staleTime: 30 * 1000,
   });
 }
