@@ -1,4 +1,4 @@
-import { adminApi } from "../../../lib/api";
+import api from "../../../lib/api";
 
 import type {
   AccountProfile,
@@ -12,8 +12,9 @@ interface ApiResponse<T> {
 }
 
 export async function getMyAccountProfile(): Promise<AccountProfile> {
-  const response =
-    await adminApi.get<ApiResponse<AccountProfile>>("/account/me");
+  const response = await api.get<ApiResponse<AccountProfile>>(
+    "/organization/profile",
+  );
 
   return response.data.data;
 }
@@ -21,8 +22,8 @@ export async function getMyAccountProfile(): Promise<AccountProfile> {
 export async function updateMyAccountProfile(
   input: UpdateAccountProfileInput,
 ): Promise<AccountProfile> {
-  const response = await adminApi.patch<ApiResponse<AccountProfile>>(
-    "/account/me",
+  const response = await api.patch<ApiResponse<AccountProfile>>(
+    "/organization/profile",
     input,
   );
 
