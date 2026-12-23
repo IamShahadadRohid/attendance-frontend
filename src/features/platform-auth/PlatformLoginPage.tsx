@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
-import { usePlatformAuth } from "./usePlatformAuth";
+import { useUnifiedAuth } from "../auth/useUnifiedAuth";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function PlatformLoginPage() {
   const navigate = useNavigate();
-  const { login } = usePlatformAuth();
+  const { login } = useUnifiedAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,20 +22,16 @@ export default function PlatformLoginPage() {
 
     try {
       await login({
-        email: email.trim().toLowerCase(),
-        password,
+        accountType: "platform",
+        credentials: {
+          email: email.trim().toLowerCase(),
+          password,
+        },
       });
 
       navigate("/platform/dashboard", { replace: true });
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.message ||
-            "Invalid email or password. Please try again.",
-        );
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+    } catch (error) {
+      setError(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -54,7 +50,7 @@ export default function PlatformLoginPage() {
           </h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Sign in to manage your attendance platform.
+            Sign in to manage your HR platform.
           </p>
         </div>
 
@@ -102,6 +98,8 @@ export default function PlatformLoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
                 className="absolute inset-y-0 right-3 text-sm font-medium text-slate-500 hover:text-slate-800"
               >
                 {showPassword ? "Hide" : "Show"}
