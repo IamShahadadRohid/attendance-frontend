@@ -1,13 +1,12 @@
 import type {
-  OrganizationMembershipFilters as Filters,
-  OrganizationMemberRole,
-  OrganizationMemberType,
-  OrganizationMembershipStatus,
-} from "../types/organization-member.types";
+  OrganizationAccountFilters,
+  OrganizationAccountRole,
+  OrganizationAccountStatus,
+} from "../types/organization-account.types";
 
 interface OrganizationMemberFiltersProps {
-  filters: Filters;
-  onChange: (filters: Partial<Filters>) => void;
+  filters: OrganizationAccountFilters;
+  onChange: (filters: Partial<OrganizationAccountFilters>) => void;
 }
 
 const selectClassName =
@@ -17,104 +16,103 @@ export default function OrganizationMemberFilters({
   filters,
   onChange,
 }: OrganizationMemberFiltersProps) {
-  const updateFilter = <K extends keyof Filters>(
-    key: K,
-    value: Filters[K] | undefined,
-  ) => {
-    onChange({ [key]: value });
-  };
-
-  const clearFilters = () => {
-    onChange({
-      memberType: undefined,
-      role: undefined,
-      status: undefined,
-      page: 1,
-    });
-  };
-
-  const hasFilters = Boolean(
-    filters.memberType || filters.role || filters.status,
-  );
+  const hasFilters = Boolean(filters.search || filters.role || filters.status);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-end">
-      <div className="flex-1">
-        <label className="mb-1.5 block text-xs font-semibold text-gray-500">
-          Member type
-        </label>
-        <select
-          value={filters.memberType ?? ""}
-          onChange={(event) =>
-            updateFilter(
-              "memberType",
-              event.target.value
-                ? (event.target.value as OrganizationMemberType)
-                : undefined,
-            )
-          }
-          className={selectClassName}
+    <div className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <label
+          htmlFor="organization-account-search"
+          className="mb-1.5 block text-xs font-semibold text-gray-500"
         >
-          <option value="">All member types</option>
-          <option value="admin">Admin accounts</option>
-          <option value="employee">Employees</option>
-        </select>
+          Search accounts
+        </label>
+
+        <input
+          id="organization-account-search"
+          type="search"
+          value={filters.search ?? ""}
+          onChange={(event) =>
+            onChange({
+              search: event.target.value || undefined,
+            })
+          }
+          placeholder="Name, email or phone"
+          className={selectClassName}
+        />
       </div>
 
-      <div className="flex-1">
-        <label className="mb-1.5 block text-xs font-semibold text-gray-500">
+      <div>
+        <label
+          htmlFor="organization-account-role"
+          className="mb-1.5 block text-xs font-semibold text-gray-500"
+        >
           Role
         </label>
+
         <select
+          id="organization-account-role"
           value={filters.role ?? ""}
           onChange={(event) =>
-            updateFilter(
-              "role",
-              event.target.value
-                ? (event.target.value as OrganizationMemberRole)
+            onChange({
+              role: event.target.value
+                ? (event.target.value as OrganizationAccountRole)
                 : undefined,
-            )
+            })
           }
           className={selectClassName}
         >
           <option value="">All roles</option>
           <option value="owner">Owner</option>
           <option value="admin">Admin</option>
-          <option value="moderator">Moderator</option>
-          <option value="employee">Employee</option>
+          <option value="hr">HR</option>
         </select>
       </div>
 
-      <div className="flex-1">
-        <label className="mb-1.5 block text-xs font-semibold text-gray-500">
+      <div>
+        <label
+          htmlFor="organization-account-status"
+          className="mb-1.5 block text-xs font-semibold text-gray-500"
+        >
           Status
         </label>
+
         <select
+          id="organization-account-status"
           value={filters.status ?? ""}
           onChange={(event) =>
-            updateFilter(
-              "status",
-              event.target.value
-                ? (event.target.value as OrganizationMembershipStatus)
+            onChange({
+              status: event.target.value
+                ? (event.target.value as OrganizationAccountStatus)
                 : undefined,
-            )
+            })
           }
           className={selectClassName}
         >
           <option value="">All statuses</option>
+          <option value="pending_activation">Pending activation</option>
           <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+          <option value="deactivated">Deactivated</option>
         </select>
       </div>
 
-      <button
-        type="button"
-        onClick={clearFilters}
-        disabled={!hasFilters}
-        className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Clear filters
-      </button>
+      <div className="flex items-end">
+        <button
+          type="button"
+          onClick={() =>
+            onChange({
+              search: undefined,
+              role: undefined,
+              status: undefined,
+            })
+          }
+          disabled={!hasFilters}
+          className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Clear filters
+        </button>
+      </div>
     </div>
   );
 }
