@@ -4,6 +4,7 @@ import { useOrganizationAccounts } from "../hooks/useOrganizationAccounts";
 
 import OrganizationMemberFilters from "../components/OrganizationMemberFilters";
 import OrganizationMemberTable from "../components/OrganizationMemberTable";
+import CreateOrganizationAccountModal from "../components/CreateOrganizationAccountModal";
 
 import type { OrganizationAccountFilters } from "../types/organization-account.types";
 
@@ -18,6 +19,8 @@ export default function OrganizationMembersPage() {
     page: 1,
     limit: 20,
   });
+
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     useOrganizationAccounts(filters);
@@ -48,14 +51,24 @@ export default function OrganizationMembersPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          disabled={isFetching}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isFetching ? "Refreshing..." : "Refresh"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isFetching ? "Refreshing..." : "Refresh"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center justify-center rounded-lg bg-[#F40026] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F40026] focus-visible:ring-offset-2"
+          >
+            Create account
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -174,6 +187,12 @@ export default function OrganizationMembersPage() {
           </div>
         )}
       </section>
+
+      {showCreateModal && (
+        <CreateOrganizationAccountModal
+          onClose={() => setShowCreateModal(false)}
+        />
+      )}
     </div>
   );
 }
