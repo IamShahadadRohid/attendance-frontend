@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
-import { useAuth } from "./features/auth/useAuth";
+import { useAuth } from "./features/identity/hooks/useAuth";
 import { OrganizationLoginPage } from "./features/identity/pages/OrganizationLoginPage";
 import { EmployeeLoginPage } from "./features/auth/pages/EmployeeLoginPage";
 
@@ -58,15 +58,15 @@ function LoadingPage() {
 }
 
 function AdminRoute({ children }: { children: ReactNode }) {
-  const { admin, employee, isInitializing } = useAuth();
+  const { user, isInitializing } = useAuth();
 
   if (isInitializing) return <LoadingPage />;
 
-  if (employee) {
+  if (user?.accountType === "employee") {
     return <Navigate to="/employee/dashboard" replace />;
   }
 
-  if (!admin) {
+  if (user?.accountType !== "organization") {
     return <Navigate to="/admin/login" replace />;
   }
 
@@ -74,15 +74,15 @@ function AdminRoute({ children }: { children: ReactNode }) {
 }
 
 function EmployeeRoute({ children }: { children: ReactNode }) {
-  const { admin, employee, isInitializing } = useAuth();
+  const { user, isInitializing } = useAuth();
 
   if (isInitializing) return <LoadingPage />;
 
-  if (admin) {
+  if (user?.accountType === "organization") {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  if (!employee) {
+  if (user?.accountType !== "employee") {
     return <Navigate to="/employee/login" replace />;
   }
 
@@ -90,15 +90,15 @@ function EmployeeRoute({ children }: { children: ReactNode }) {
 }
 
 function GuestRoute({ children }: { children: ReactNode }) {
-  const { admin, employee, isInitializing } = useAuth();
+  const { user, isInitializing } = useAuth();
 
   if (isInitializing) return <LoadingPage />;
 
-  if (admin) {
+  if (user?.accountType === "organization") {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  if (employee) {
+  if (user?.accountType === "employee") {
     return <Navigate to="/employee/dashboard" replace />;
   }
 

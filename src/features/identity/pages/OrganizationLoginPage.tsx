@@ -6,12 +6,12 @@ import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { MdEmail } from "react-icons/md";
 import { BsArrowRight } from "react-icons/bs";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { useUnifiedAuth } from "../../auth/useUnifiedAuth";
+import { useAuth } from "../hooks/useAuth";
 import { LoginLayout } from "../../auth/components/LoginLayout";
 import { FormError } from "../../auth/components/FormError";
 
 export function OrganizationLoginPage() {
-  const { login } = useUnifiedAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");

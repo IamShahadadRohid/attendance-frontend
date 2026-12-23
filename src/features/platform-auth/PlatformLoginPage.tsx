@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useUnifiedAuth } from "../auth/useUnifiedAuth";
+import { useAuth } from "../identity/hooks/useAuth";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function PlatformLoginPage() {
   const navigate = useNavigate();
-  const { login } = useUnifiedAuth();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

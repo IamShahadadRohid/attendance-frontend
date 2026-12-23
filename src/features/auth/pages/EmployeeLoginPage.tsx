@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useUnifiedAuth } from "../useUnifiedAuth";
+import { useAuth } from "../../identity/hooks/useAuth";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { normalizeBangladeshPhone } from "../../../utils/phone";
 
@@ -13,7 +13,7 @@ import { BiPhone } from "react-icons/bi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 export function EmployeeLoginPage() {
-  const { login } = useUnifiedAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [phoneNumber, setPhoneNumber] = useState("");
