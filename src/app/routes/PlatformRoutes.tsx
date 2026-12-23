@@ -1,4 +1,6 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import type { RouteObject } from "react-router-dom";
+
+import { Navigate } from "react-router-dom";
 
 import { ProtectedRoute } from "./ProtectedRoute";
 import PlatformLayout from "../../layouts/platform/PlatformLayout";
@@ -12,32 +14,52 @@ import CreatePlatformUserPage from "../../features/platform/users/CreatePlatform
 import PlatformUserDetailsPage from "../../features/platform/users/PlatformUserDetailsPage";
 import PlatformAccountPage from "../../features/platform/account/PlatformAccountPage";
 
-export default function PlatformRoutes() {
-  return (
-    <Routes>
-      <Route element={<ProtectedRoute accountType="platform" />}>
-        <Route path="/platform" element={<PlatformLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-
-          <Route path="dashboard" element={<PlatformDashboardPage />} />
-
-          <Route path="organizations" element={<PlatformOrganizationsPage />} />
-          <Route
-            path="organizations/new"
-            element={<CreatePlatformOrganizationPage />}
-          />
-          <Route
-            path="organizations/:id"
-            element={<PlatformOrganizationDetailsPage />}
-          />
-
-          <Route path="users" element={<PlatformUsersPage />} />
-          <Route path="users/new" element={<CreatePlatformUserPage />} />
-          <Route path="users/:id" element={<PlatformUserDetailsPage />} />
-
-          <Route path="account" element={<PlatformAccountPage />} />
-        </Route>
-      </Route>
-    </Routes>
-  );
-}
+export const platformRoutes: RouteObject[] = [
+  {
+    element: <ProtectedRoute accountType="platform" />,
+    children: [
+      {
+        path: "platform",
+        element: <PlatformLayout />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="dashboard" replace />,
+          },
+          {
+            path: "dashboard",
+            element: <PlatformDashboardPage />,
+          },
+          {
+            path: "organizations",
+            element: <PlatformOrganizationsPage />,
+          },
+          {
+            path: "organizations/new",
+            element: <CreatePlatformOrganizationPage />,
+          },
+          {
+            path: "organizations/:id",
+            element: <PlatformOrganizationDetailsPage />,
+          },
+          {
+            path: "users",
+            element: <PlatformUsersPage />,
+          },
+          {
+            path: "users/new",
+            element: <CreatePlatformUserPage />,
+          },
+          {
+            path: "users/:id",
+            element: <PlatformUserDetailsPage />,
+          },
+          {
+            path: "account",
+            element: <PlatformAccountPage />,
+          },
+        ],
+      },
+    ],
+  },
+];

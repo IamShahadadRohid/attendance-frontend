@@ -1,7 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import AuthRoutes from "./AuthRoutes";
-import PlatformRoutes from "./PlatformRoutes";
 import { ProtectedRoute } from "./ProtectedRoute";
 
 import AdminLayout from "../../layouts/admin/AdminLayout";

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "../../features/identity/hooks/useAuth";
 import type { AccountType } from "../../features/identity/types/identity.types";
 
 interface ProtectedRouteProps {
   accountType: AccountType;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 const dashboardRoutes: Record<AccountType, string> = {
@@ -40,5 +40,5 @@ export function ProtectedRoute({ accountType, children }: ProtectedRouteProps) {
     return <Navigate to={dashboardRoutes[user.accountType]} replace />;
   }
 
-  return children;
+  return children ?? <Outlet />;
 }
