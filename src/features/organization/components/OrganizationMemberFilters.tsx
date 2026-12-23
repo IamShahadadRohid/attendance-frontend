@@ -6,6 +6,7 @@ import type {
 
 interface OrganizationMemberFiltersProps {
   filters: OrganizationAccountFilters;
+  availableRoles: OrganizationAccountRole[];
   onChange: (filters: Partial<OrganizationAccountFilters>) => void;
 }
 
@@ -14,6 +15,7 @@ const selectClassName =
 
 export default function OrganizationMemberFilters({
   filters,
+  availableRoles,
   onChange,
 }: OrganizationMemberFiltersProps) {
   const hasFilters = Boolean(filters.search || filters.role || filters.status);
@@ -33,9 +35,7 @@ export default function OrganizationMemberFilters({
           type="search"
           value={filters.search ?? ""}
           onChange={(event) =>
-            onChange({
-              search: event.target.value || undefined,
-            })
+            onChange({ search: event.target.value || undefined })
           }
           placeholder="Name, email or phone"
           className={selectClassName}
@@ -62,10 +62,13 @@ export default function OrganizationMemberFilters({
           }
           className={selectClassName}
         >
-          <option value="">All roles</option>
-          <option value="owner">Owner</option>
-          <option value="admin">Admin</option>
-          <option value="hr">HR</option>
+          <option value="">All accessible roles</option>
+
+          {availableRoles.map((role) => (
+            <option key={role} value={role}>
+              {role.charAt(0).toUpperCase() + role.slice(1)}
+            </option>
+          ))}
         </select>
       </div>
 
