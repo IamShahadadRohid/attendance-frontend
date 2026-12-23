@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useAuth } from "../../auth/useAuth";
+import { useAuth } from "../../identity/hooks/useAuth";
 
 import {
   getMyAccountProfile,
@@ -12,12 +12,14 @@ import type { UpdateAccountProfileInput } from "../types/account.types";
 export const myAccountProfileQueryKey = ["my-account-profile"] as const;
 
 export function useMyAccountProfile() {
-  const { admin } = useAuth();
+  const { user } = useAuth();
+
+  const isOrganizationUser = user?.accountType === "organization";
 
   return useQuery({
     queryKey: myAccountProfileQueryKey,
     queryFn: getMyAccountProfile,
-    enabled: Boolean(admin),
+    enabled: isOrganizationUser,
     staleTime: 5 * 60 * 1000,
   });
 }
