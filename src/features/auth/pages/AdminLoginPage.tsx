@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../useAuth";
+import { useUnifiedAuth } from "../useUnifiedAuth";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 import { LoginLayout } from "../components/LoginLayout";
@@ -12,7 +12,7 @@ import { BsArrowRight } from "react-icons/bs";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 export function AdminLoginPage() {
-  const { loginAdmin } = useAuth();
+  const { login } = useUnifiedAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -28,9 +28,12 @@ export function AdminLoginPage() {
     setIsSubmitting(true);
 
     try {
-      await loginAdmin({
-        email: email.trim(),
-        password,
+      await login({
+        accountType: "organization",
+        credentials: {
+          email: email.trim().toLowerCase(),
+          password,
+        },
       });
 
       navigate("/admin/dashboard", { replace: true });
@@ -47,7 +50,6 @@ export function AdminLoginPage() {
       description="Sign in to manage your attendance system."
     >
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Email */}
         <div>
           <label
             htmlFor="admin-email"
@@ -69,16 +71,13 @@ export function AdminLoginPage() {
               autoComplete="username"
               required
               value={email}
-              onChange={(event) =>
-                setEmail(event.target.value.replace(/[^A-Za-z@._+-]/g, ""))
-              }
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="admin@example.com"
               className="w-full rounded-xl border border-gray-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#030708] outline-none transition placeholder:text-gray-400 focus:border-[#F40026] focus:ring-4 focus:ring-[#F40026]/10"
             />
           </div>
         </div>
 
-        {/* Password */}
         <div>
           <label
             htmlFor="admin-password"
@@ -113,7 +112,6 @@ export function AdminLoginPage() {
 
         <FormError message={error} />
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={isSubmitting}
