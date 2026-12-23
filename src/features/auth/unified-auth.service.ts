@@ -50,7 +50,10 @@ export async function login(input: LoginCredentials): Promise<AuthTokenData> {
 
   const response = await api.post<AuthApiSuccess<AuthTokenData>>(
     LOGIN_ENDPOINTS[accountType],
-    credentials,
+    {
+      accountType,
+      ...credentials,
+    },
   );
 
   const result = response.data.data;
@@ -86,6 +89,14 @@ export async function getCurrentUser(): Promise<AuthenticatedUser> {
 export async function logout(): Promise<void> {
   try {
     await api.post("/auth/logout");
+  } finally {
+    clearAuthentication();
+  }
+}
+
+export async function logoutAll(): Promise<void> {
+  try {
+    await api.post("/auth/logout-all");
   } finally {
     clearAuthentication();
   }
