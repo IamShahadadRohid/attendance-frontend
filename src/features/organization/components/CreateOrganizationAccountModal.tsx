@@ -5,8 +5,10 @@ import { FiCheckCircle, FiCopy, FiX } from "react-icons/fi";
 
 import { useAuth } from "../../identity/hooks/useAuth";
 
-import { createOrganizationAccount } from "../services/organization-accounts.service";
-import { organizationAccountsQueryKey } from "../hooks/useOrganizationAccounts";
+import {
+  createOrganizationAccount,
+  createOwnerOrganizationAccount,
+} from "../services/organization-accounts.service";
 
 import type {
   CreateOrganizationAccountInput,
@@ -62,8 +64,15 @@ export default function CreateOrganizationAccountModal({
   const [copyMessage, setCopyMessage] = useState("");
 
   const createMutation = useMutation({
-    mutationFn: (input: CreateOrganizationAccountInput) =>
-      createOrganizationAccount(input),
+    mutationFn: (input: CreateOrganizationAccountInput) => {
+      if (input.role === "owner") {
+        const { role: _role, ...ownerInput } = input;
+
+        return createOwnerOrganizationAccount(ownerInput);
+      }
+
+      return createOrganizationAccount(input);
+    },
 
     onSuccess: async (response) => {
       setResult(response);

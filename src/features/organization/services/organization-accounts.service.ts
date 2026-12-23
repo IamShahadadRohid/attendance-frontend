@@ -16,6 +16,14 @@ interface ApiResponse<T> {
   data: T;
 }
 
+export interface ResendOrganizationAccountActivationResponse {
+  accountId: string;
+  activationPending: boolean;
+  activationEmailSent: boolean;
+  activationUrl: string;
+  activationExpiresAt: string;
+}
+
 export async function getOrganizationAccounts(
   filters: OrganizationAccountFilters = {},
 ): Promise<OrganizationAccountListResponse> {
@@ -35,6 +43,16 @@ export async function createOrganizationAccount(
   const response = await api.post<
     ApiResponse<CreateOrganizationAccountResponse>
   >("/organization/accounts", input);
+
+  return response.data.data;
+}
+
+export async function createOwnerOrganizationAccount(
+  input: Omit<CreateOrganizationAccountInput, "role">,
+): Promise<CreateOrganizationAccountResponse> {
+  const response = await api.post<
+    ApiResponse<CreateOrganizationAccountResponse>
+  >("/organization/accounts/owners", input);
 
   return response.data.data;
 }
@@ -65,17 +83,9 @@ export async function changeOrganizationAccountStatus(
 
 export async function resendOrganizationAccountActivation(
   accountId: string,
-): Promise<{
-  activationEmailSent: boolean;
-  activationUrl: string;
-  activationExpiresAt: string;
-}> {
+): Promise<ResendOrganizationAccountActivationResponse> {
   const response = await api.post<
-    ApiResponse<{
-      activationEmailSent: boolean;
-      activationUrl: string;
-      activationExpiresAt: string;
-    }>
+    ApiResponse<ResendOrganizationAccountActivationResponse>
   >(
     `/organization/accounts/${encodeURIComponent(accountId)}/activation/resend`,
   );

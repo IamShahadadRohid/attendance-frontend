@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../features/identity/hooks/useAuth";
 import { useMyAccountProfile } from "../../features/account/hooks/useMyAccountProfile";
@@ -85,7 +85,6 @@ export default function OrganizationLayout() {
   const { data: accountProfile } = useMyAccountProfile();
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

@@ -1,3 +1,11 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import {
+  resendOrganizationAccountActivation,
+  type ResendOrganizationAccountActivationResponse,
+} from "../services/organization-accounts.service";
+
 import type { OrganizationAccount } from "../types/organization-account.types";
 
 interface OrganizationMemberTableProps {
@@ -33,10 +41,44 @@ function formatDate(value?: string) {
   });
 }
 
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+
+  return "Something went wrong. Please try again.";
+}
+
 export default function OrganizationMemberTable({
   members,
   isLoading = false,
 }: OrganizationMemberTableProps) {
+  const queryClient = useQueryClient();
+  const [copyMessage, setCopyMessage] = useState("");
+
+  const resendMutation = useMutation({
+    mutationFn: resendOrganizationAccountActivation,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["organization-accounts"],
+      });
+
+      setCopyMessage("");
+    },
+  });
+
+  const activationResult:
+    | ResendOrganizationAccountActivationResponse
+    | undefined = resendMutation.data;
+
+  const handleCopyActivationUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyMessage("Activation link copied.");
+    } catch {
+      setCopyMessage("Could not copy the link. Please copy it manually.");
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">
@@ -62,7 +104,7 @@ export default function OrganizationMemberTable({
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[850px] text-left">
+        <table className="w-full min-w-[1050px] text-left">
           <thead className="border-b border-gray-200 bg-gray-50">
             <tr>
               <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -88,6 +130,10 @@ export default function OrganizationMemberTable({
               <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 Created
               </th>
+
+              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Actions
+              </th>
             </tr>
           </thead>
 
@@ -95,6 +141,15 @@ export default function OrganizationMemberTable({
             {members.map((account) => {
               const name = account.profile?.fullName || "Profile unavailable";
               const initial = name.charAt(0).toUpperCase();
+
+              const isResending =
+                resendMutation.isPending &&
+                resendMutation.variables === account._id;
+
+              const accountActivationResult =
+                activationResult?.accountId === account._id
+                  ? activationResult
+                  : undefined;
 
               return (
                 <tr
@@ -152,12 +207,72 @@ export default function OrganizationMemberTable({
                   <td className="px-5 py-4 text-sm text-gray-500">
                     {formatDate(account.createdAt)}
                   </td>
+
+                  <td className="px-5 py-4">
+                    {account.status === "pending_activation" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCopyMessage("");
+                          resendMutation.mutate(account._id);
+                        }}
+                        disabled={resendMutation.isPending}
+                        className="whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isResending ? "Sending..." : "Resend activation"}
+                      </button>
+                    )}
+
+                    {accountActivationResult && (
+                      <div className="mt-2 min-w-[220px] space-y-2">
+                        <p className="text-xs text-slate-600">
+                          {accountActivationResult.activationEmailSent
+                            ? "Activation email sent."
+                            : "Email delivery failed. Share the link manually."}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopyActivationUrl(
+                              accountActivationResult.activationUrl,
+                            )
+                          }
+                          className="text-xs font-semibold text-blue-600 hover:underline"
+                        >
+                          Copy activation link
+                        </button>
+
+                        {copyMessage && (
+                          <p className="text-xs text-slate-500">
+                            {copyMessage}
+                          </p>
+                        )}
+
+                        <p className="text-xs text-slate-400">
+                          Expires:{" "}
+                          {formatDate(
+                            accountActivationResult.activationExpiresAt,
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+
+      {resendMutation.isError && (
+        <div
+          role="alert"
+          className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700"
+        >
+          {getErrorMessage(resendMutation.error)}
+        </div>
+      )}
     </div>
   );
 }
