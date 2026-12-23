@@ -1,9 +1,9 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { usePlatformAuth } from "./usePlatformAuth";
+import { useAuth } from "../identity/hooks/useAuth";
 
 export function PlatformGuestRoute() {
-  const { platformUser, isInitializing } = usePlatformAuth();
+  const { user, isInitializing } = useAuth();
 
   if (isInitializing) {
     return (
@@ -13,8 +13,16 @@ export function PlatformGuestRoute() {
     );
   }
 
-  if (platformUser) {
+  if (user?.accountType === "platform") {
     return <Navigate to="/platform/dashboard" replace />;
+  }
+
+  if (user?.accountType === "organization") {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  if (user?.accountType === "employee") {
+    return <Navigate to="/employee/dashboard" replace />;
   }
 
   return <Outlet />;
