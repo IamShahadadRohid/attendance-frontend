@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../useAuth";
+import { useUnifiedAuth } from "../useUnifiedAuth";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { normalizeBangladeshPhone } from "../../../utils/phone";
 
@@ -13,7 +13,7 @@ import { BiPhone } from "react-icons/bi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 export function EmployeeLoginPage() {
-  const { loginEmployee } = useAuth();
+  const { login } = useUnifiedAuth();
   const navigate = useNavigate();
 
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -29,9 +29,12 @@ export function EmployeeLoginPage() {
     setIsSubmitting(true);
 
     try {
-      await loginEmployee({
-        phoneNumber: normalizeBangladeshPhone(phoneNumber),
-        password,
+      await login({
+        accountType: "employee",
+        credentials: {
+          phone: normalizeBangladeshPhone(phoneNumber),
+          password,
+        },
       });
 
       navigate("/employee/dashboard", { replace: true });
@@ -48,7 +51,6 @@ export function EmployeeLoginPage() {
       description="Sign in to access your attendance account."
     >
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Phone number */}
         <div>
           <label
             htmlFor="employee-phone"
@@ -88,7 +90,6 @@ export function EmployeeLoginPage() {
           </p>
         </div>
 
-        {/* Password */}
         <div>
           <label
             htmlFor="employee-password"
@@ -123,7 +124,6 @@ export function EmployeeLoginPage() {
 
         <FormError message={error} />
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={isSubmitting}
