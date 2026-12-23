@@ -85,3 +85,9 @@ export interface UpdateOrganizationAccountInput {
 export interface ChangeOrganizationAccountStatusInput {
   status: "active" | "suspended" | "deactivated";
 }
+
+export interface UpdateOrganizationAccountResponse {
+  accountId: string;
+  role?: OrganizationAccountRole;
+  profile: OrganizationAccountProfile;
+}

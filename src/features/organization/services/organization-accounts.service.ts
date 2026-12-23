@@ -8,6 +8,7 @@ import type {
   OrganizationAccountFilters,
   OrganizationAccountListResponse,
   UpdateOrganizationAccountInput,
+  UpdateOrganizationAccountResponse,
 } from "../types/organization-account.types";
 
 interface ApiResponse<T> {
@@ -60,11 +61,21 @@ export async function createOwnerOrganizationAccount(
 export async function updateOrganizationAccount(
   accountId: string,
   input: UpdateOrganizationAccountInput,
-): Promise<OrganizationAccount> {
-  const response = await api.patch<ApiResponse<OrganizationAccount>>(
-    `/organization/accounts/${encodeURIComponent(accountId)}`,
-    input,
-  );
+): Promise<UpdateOrganizationAccountResponse> {
+  const response = await api.patch<
+    ApiResponse<UpdateOrganizationAccountResponse>
+  >(`/organization/accounts/${encodeURIComponent(accountId)}`, input);
+
+  return response.data.data;
+}
+
+export async function updateOwnerOrganizationAccount(
+  accountId: string,
+  input: UpdateOrganizationAccountInput,
+): Promise<UpdateOrganizationAccountResponse> {
+  const response = await api.patch<
+    ApiResponse<UpdateOrganizationAccountResponse>
+  >(`/organization/accounts/owners/${encodeURIComponent(accountId)}`, input);
 
   return response.data.data;
 }
