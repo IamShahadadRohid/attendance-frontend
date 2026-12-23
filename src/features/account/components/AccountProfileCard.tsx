@@ -1,4 +1,4 @@
-import { FiCalendar, FiMail, FiUser } from "react-icons/fi";
+import { FiCalendar, FiBriefcase, FiUser } from "react-icons/fi";
 
 import type { AccountProfile } from "../types/account.types";
 
@@ -7,7 +7,9 @@ interface AccountProfileCardProps {
   onEdit: () => void;
 }
 
-function formatDate(value: string): string {
+function formatDate(value?: string | null): string {
+  if (!value) return "Not provided";
+
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -25,7 +27,7 @@ export default function AccountProfileCard({
   profile,
   onEdit,
 }: AccountProfileCardProps) {
-  const initial = profile.fullName.trim().charAt(0).toUpperCase() || "A";
+  const initial = profile.fullName.trim().charAt(0).toUpperCase() || "U";
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
@@ -39,9 +41,8 @@ export default function AccountProfileCard({
             <h2 className="truncate text-lg font-semibold text-gray-900">
               {profile.fullName}
             </h2>
-            <p className="mt-1 text-sm capitalize text-gray-500">
-              {profile.role.replaceAll("_", " ")}
-            </p>
+
+            <p className="mt-1 text-sm text-gray-500">{profile.designation}</p>
           </div>
         </div>
 
@@ -57,10 +58,12 @@ export default function AccountProfileCard({
       <div className="mt-6 grid gap-5 border-t border-gray-100 pt-6 sm:grid-cols-2">
         <div className="flex items-start gap-3">
           <FiUser className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
               Full name
             </p>
+
             <p className="mt-1 break-words text-sm font-medium text-gray-800">
               {profile.fullName}
             </p>
@@ -68,23 +71,41 @@ export default function AccountProfileCard({
         </div>
 
         <div className="flex items-start gap-3">
-          <FiMail className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+          <FiBriefcase className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-              Email address
+              Designation
             </p>
-            <p className="mt-1 break-all text-sm font-medium text-gray-800">
-              {profile.email}
+
+            <p className="mt-1 break-words text-sm font-medium text-gray-800">
+              {profile.designation}
             </p>
           </div>
         </div>
 
         <div className="flex items-start gap-3">
           <FiCalendar className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+              Date of birth
+            </p>
+
+            <p className="mt-1 text-sm font-medium text-gray-800">
+              {formatDate(profile.dateOfBirth)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <FiCalendar className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
               Account created
             </p>
+
             <p className="mt-1 text-sm font-medium text-gray-800">
               {formatDate(profile.createdAt)}
             </p>
