@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import { UnifiedAuthProvider } from "../../features/auth/UnifiedAuthContext";
-
-import { AuthProvider } from "../../features/auth/AuthContext";
+import { AuthProvider as LegacyAuthProvider } from "../../features/auth/AuthContext";
 import { PlatformAuthProvider } from "../../features/platform-auth/PlatformAuthContext";
+
+import { AuthProvider } from "../../features/identity/context/AuthProvider";
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -24,11 +24,11 @@ export function AppProviders({ children }: AppProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <UnifiedAuthProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <LegacyAuthProvider>
             <PlatformAuthProvider>{children}</PlatformAuthProvider>
-          </AuthProvider>
-        </UnifiedAuthProvider>
+          </LegacyAuthProvider>
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );
