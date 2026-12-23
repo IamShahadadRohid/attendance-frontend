@@ -7,8 +7,8 @@ import { MdEmail } from "react-icons/md";
 import { BsArrowRight } from "react-icons/bs";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../hooks/useAuth";
-import { LoginLayout } from "../../auth/components/LoginLayout";
-import { FormError } from "../../auth/components/FormError";
+import { LoginLayout } from "../components/LoginLayout";
+import { FormError } from "../components/FormError";
 
 export function OrganizationLoginPage() {
   const { login } = useAuth();
