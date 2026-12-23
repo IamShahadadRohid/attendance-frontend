@@ -1,14 +1,19 @@
-import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
-import { useAuth } from "./features/identity/hooks/useAuth";
+import { ProtectedRoute } from "./app/routes/ProtectedRoute";
+import { GuestRoute } from "./app/routes/GuestRoute";
+
 import { OrganizationLoginPage } from "./features/identity/pages/OrganizationLoginPage";
+import { EmployeeLoginPage } from "./features/identity/pages/EmployeeLoginPage";
+import PlatformLoginPage from "./features/identity/pages/PlatformLoginPage";
 
 import { PlatformRoute } from "./features/platform-auth/PlatformRoute";
+import { PlatformGuestRoute } from "./features/platform-auth/PlatformGuestRoute";
 
 import AdminLayout from "./layouts/admin/AdminLayout";
 import EmployeeLayout from "./layouts/employee/EmployeeLayout";
+import PlatformLayout from "./layouts/platform/PlatformLayout";
 
 import AdminDashboardPage from "./features/attendance/AdminDashboardPage";
 import AdminAttendancePage from "./features/attendance/AdminAttendancePage";
@@ -22,8 +27,7 @@ import EmployeeDetailsPage from "./features/employee/EmployeeDetailsPage";
 
 import ScheduleManagementPage from "./features/schedule/ScheduleManagementPage";
 import AdminLocationsMap from "./features/locations/components/AdminLocationsMap";
-import PlatformLayout from "./layouts/platform/PlatformLayout";
-import { PlatformGuestRoute } from "./features/platform-auth/PlatformGuestRoute";
+
 import PlatformDashboardPage from "./features/platform/dashboard/PlatformDashboardPage";
 import PlatformOrganizationsPage from "./features/platform/organizations/PlatformOrganizationsPage";
 import CreatePlatformOrganizationPage from "./features/platform/organizations/CreatePlatformOrganizationPage";
@@ -32,11 +36,10 @@ import PlatformUsersPage from "./features/platform/users/PlatformUsersPage";
 import CreatePlatformUserPage from "./features/platform/users/CreatePlatformUserPage";
 import PlatformUserDetailsPage from "./features/platform/users/PlatformUserDetailsPage";
 import PlatformAccountPage from "./features/platform/account/PlatformAccountPage";
+
 import OrganizationMembersPage from "./features/organization/pages/OrganizationMembersPage";
 import MyAccountPage from "./features/account/pages/MyAccountPage";
 import EmployeeProfileSettingsPage from "./features/account/pages/EmployeeProfileSettingsPage";
-import { EmployeeLoginPage } from "./features/identity/pages/EmployeeLoginPage";
-import PlatformLoginPage from "./features/identity/pages/PlatformLoginPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -47,62 +50,6 @@ function PlaceholderPage({ title }: { title: string }) {
       </p>
     </div>
   );
-}
-
-function LoadingPage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100">
-      <p className="text-sm text-slate-500">Checking your session...</p>
-    </main>
-  );
-}
-
-function AdminRoute({ children }: { children: ReactNode }) {
-  const { user, isInitializing } = useAuth();
-
-  if (isInitializing) return <LoadingPage />;
-
-  if (user?.accountType === "employee") {
-    return <Navigate to="/employee/dashboard" replace />;
-  }
-
-  if (user?.accountType !== "organization") {
-    return <Navigate to="/admin/login" replace />;
-  }
-
-  return children;
-}
-
-function EmployeeRoute({ children }: { children: ReactNode }) {
-  const { user, isInitializing } = useAuth();
-
-  if (isInitializing) return <LoadingPage />;
-
-  if (user?.accountType === "organization") {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
-  if (user?.accountType !== "employee") {
-    return <Navigate to="/employee/login" replace />;
-  }
-
-  return children;
-}
-
-function GuestRoute({ children }: { children: ReactNode }) {
-  const { user, isInitializing } = useAuth();
-
-  if (isInitializing) return <LoadingPage />;
-
-  if (user?.accountType === "organization") {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
-  if (user?.accountType === "employee") {
-    return <Navigate to="/employee/dashboard" replace />;
-  }
-
-  return children;
 }
 
 function App() {
@@ -128,6 +75,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/employee/login" replace />} />
 
+        {/* Organization login */}
         <Route
           path="/admin/login"
           element={
@@ -137,6 +85,7 @@ function App() {
           }
         />
 
+        {/* Employee login */}
         <Route
           path="/employee/login"
           element={
@@ -146,6 +95,7 @@ function App() {
           }
         />
 
+        {/* Platform authentication */}
         <Route element={<PlatformGuestRoute />}>
           <Route path="/platform/login" element={<PlatformLoginPage />} />
         </Route>
@@ -172,19 +122,22 @@ function App() {
             />
 
             <Route path="users/new" element={<CreatePlatformUserPage />} />
+
             <Route path="users/:id" element={<PlatformUserDetailsPage />} />
+
             <Route path="users" element={<PlatformUsersPage />} />
 
             <Route path="account" element={<PlatformAccountPage />} />
           </Route>
         </Route>
 
+        {/* Organization application */}
         <Route
           path="/admin"
           element={
-            <AdminRoute>
+            <ProtectedRoute accountType="organization">
               <AdminLayout />
-            </AdminRoute>
+            </ProtectedRoute>
           }
         >
           <Route index element={<Navigate to="dashboard" replace />} />
@@ -219,12 +172,13 @@ function App() {
           <Route path="schedule" element={<ScheduleManagementPage />} />
         </Route>
 
+        {/* Employee application */}
         <Route
           path="/employee"
           element={
-            <EmployeeRoute>
+            <ProtectedRoute accountType="employee">
               <EmployeeLayout />
-            </EmployeeRoute>
+            </ProtectedRoute>
           }
         >
           <Route index element={<Navigate to="dashboard" replace />} />
@@ -236,12 +190,14 @@ function App() {
           <Route path="settings" element={<EmployeeProfileSettingsPage />} />
         </Route>
 
+        {/* 404 */}
         <Route
           path="*"
           element={<PlaceholderPage title="404 - Page Not Found" />}
         />
       </Routes>
 
+      {/* PWA notifications */}
       {(needRefresh || offlineReady) && (
         <div
           className="fixed inset-x-4 bottom-24 z-[100] sm:bottom-6 sm:left-auto sm:right-6 sm:w-[380px]"
