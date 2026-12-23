@@ -1,16 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../identity/hooks/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { normalizeBangladeshPhone } from "../../../utils/phone";
-
-import { LoginLayout } from "../components/LoginLayout";
-import { FormError } from "../components/FormError";
 
 import { BsArrowRight } from "react-icons/bs";
 import { BiPhone } from "react-icons/bi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { LoginLayout } from "../../auth/components/LoginLayout";
+import { FormError } from "../../auth/components/FormError";
 
 export function EmployeeLoginPage() {
   const { login } = useAuth();

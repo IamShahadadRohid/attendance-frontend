@@ -4,10 +4,8 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 
 import { useAuth } from "./features/identity/hooks/useAuth";
 import { OrganizationLoginPage } from "./features/identity/pages/OrganizationLoginPage";
-import { EmployeeLoginPage } from "./features/auth/pages/EmployeeLoginPage";
 
 import { PlatformRoute } from "./features/platform-auth/PlatformRoute";
-import PlatformLoginPage from "./features/platform-auth/PlatformLoginPage";
 
 import AdminLayout from "./layouts/admin/AdminLayout";
 import EmployeeLayout from "./layouts/employee/EmployeeLayout";
@@ -37,6 +35,8 @@ import PlatformAccountPage from "./features/platform/account/PlatformAccountPage
 import OrganizationMembersPage from "./features/organization/pages/OrganizationMembersPage";
 import MyAccountPage from "./features/account/pages/MyAccountPage";
 import EmployeeProfileSettingsPage from "./features/account/pages/EmployeeProfileSettingsPage";
+import { EmployeeLoginPage } from "./features/identity/pages/EmployeeLoginPage";
+import PlatformLoginPage from "./features/identity/pages/PlatformLoginPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (

@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-
-import { useAuth } from "../identity/hooks/useAuth";
-import { getErrorMessage } from "../../utils/getErrorMessage";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useAuth } from "../hooks/useAuth";
 
 export default function PlatformLoginPage() {
   const navigate = useNavigate();
